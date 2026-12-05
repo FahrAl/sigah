@@ -1,4 +1,45 @@
+const addedTools = {
+  merge: ['دمج PDF', 'اجمع عدة ملفات PDF واختر ترتيبها.', 'organize', '.pdf', 20, 'PDF'],
+  extract: ['استخراج صفحات PDF', 'احفظ صفحات محددة من ملف PDF.', 'organize', '.pdf', 1, 'PDF'],
+  split: ['تقسيم PDF', 'قسّم الملف إلى مستندات مستقلة حسب النطاقات.', 'organize', '.pdf', 1, 'ZIP'],
+  organize: ['تنظيم صفحات PDF', 'رتّب الصفحات أو احذفها أو دوّرها.', 'organize', '.pdf', 1, 'PDF'],
+  number: ['ترقيم الصفحات', 'أضف أرقامًا للصفحات وحدّد موضعها.', 'edit', '.pdf', 1, 'PDF'],
+  watermark: ['إضافة علامة مائية', 'أضف نصًا أو شعارًا شفافًا إلى الصفحات.', 'edit', '.pdf', 1, 'PDF'],
+  'compress-image': ['ضغط الصور', 'قلّل حجم صور JPG وPNG وWebP.', 'compress', '.jpg,.jpeg,.png,.webp', 20, 'IMG'],
+  ocr: ['استخراج النص OCR', 'استخرج النص العربي والإنجليزي من صورة أو PDF ممسوح.', 'ocr', '.pdf,.jpg,.jpeg,.png,.webp', 1, 'TXT']
+};
+const categories = {
+  all: 'الكل', convert: 'تحويل الملفات', compress: 'ضغط الملفات',
+  organize: 'تنظيم صفحات PDF', edit: 'تعديل PDF', ocr: 'استخراج النص'
+};
+const grid = document.querySelector('.tools-grid');
+for (const [key, [label, description, group, accept, max, icon]] of Object.entries(addedTools)) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'tool-card';
+  Object.assign(card.dataset, { tool: key, label, group, accept, multiple: String(max > 1), color: '#28507b' });
+  card.innerHTML = '<span class="tool-icon blue" aria-hidden="true"><b></b></span><span class="tool-text"><strong></strong><small></small></span>';
+  card.querySelector('b').replaceWith(document.createTextNode(icon));
+  card.querySelector('strong').textContent = label;
+  card.querySelector('small').textContent = description;
+  grid.append(card);
+}
 const tools=document.querySelectorAll('.tool-card'),workspace=document.getElementById('workspace'),title=document.getElementById('workspaceTitle'),input=document.getElementById('fileInput'),drop=document.getElementById('dropzone'),fileState=document.getElementById('fileState'),convert=document.getElementById('convertBtn'),toast=document.getElementById('toast');let current=tools[0],files=[];
+const options = document.getElementById('toolOptions');
+for (const [key, label] of Object.entries(categories)) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.setAttribute('aria-pressed', String(key === 'all'));
+  button.addEventListener('click', () => {
+    for (const filter of button.parentElement.children) filter.setAttribute('aria-pressed', String(filter === button));
+    for (const card of tools) {
+      const group = card.dataset.group || (card.dataset.tool === 'compress' ? 'compress' : 'convert');
+      card.hidden = key !== 'all' && group !== key;
+    }
+  });
+  document.getElementById('toolFilters').append(button);
+}
 const hints={
   'word-pdf':'ملف DOCX واحد، حتى 25 ميجابايت. يتحول النص إلى صفحات مصوّرة.',
   'pdf-word':'ملف PDF واحد، حتى 25 ميجابايت و100 صفحة. يدعم النص القابل للتحديد.',
@@ -31,10 +72,16 @@ if (routedTool) {
   input.accept = current.dataset.accept;
   input.multiple = current.dataset.multiple === 'true';
   title.textContent = current.dataset.label;
-  document.getElementById('fileHint').textContent = hints[toolRoute];
+  document.getElementById('fileHint').textContent = hints[toolRoute] ||
+    (toolRoute === 'ocr' ? 'صورة أو PDF حتى 10 صفحات. 25 ميجابايت لكل ملف.' :
+      toolRoute === 'compress-image' ? 'حتى 20 صورة JPG أو PNG أو WebP، و25 ميجابايت لكل صورة.' :
+      toolRoute === 'merge' ? 'من ملفين إلى 20 ملف PDF، و25 ميجابايت لكل ملف.' : 'ملف PDF واحد حتى 100 صفحة و25 ميجابايت.');
   document.getElementById('chooseFileLabel').textContent = ({
     'word-pdf': 'اختر ملف Word',
-    'images-pdf': 'اختر الصور'
+    'images-pdf': 'اختر الصور',
+    'compress-image': 'اختر الصور',
+    ocr: 'اختر صورة أو PDF',
+    merge: 'اختر ملفات PDF'
   })[toolRoute] || 'اختر ملف PDF';
   workspace.classList.add('open');
   document.querySelectorAll('a.brand').forEach(link => { link.href = './'; });
@@ -42,19 +89,20 @@ if (routedTool) {
     link.setAttribute('href', './' + link.getAttribute('href'));
   }
 }
-function reset(){files=[];input.value='';drop.hidden=false;fileState.hidden=true;convert.disabled=true;document.getElementById('progressBar').style.width='0'}
+function reset(){files=[];input.value='';drop.hidden=false;fileState.hidden=true;options.hidden=true;convert.disabled=true;document.getElementById('progressBar').style.width='0'}
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3000)}
 function receive(list) {
   const chosen = [...list];
   if (!chosen.length) return;
   const mode = current.dataset.tool;
-  const images = mode === 'images-pdf';
-  const allowed = images ? /\.(jpe?g|png|webp)$/i : mode === 'word-pdf' ? /\.docx$/i : /\.pdf$/i;
+  const images = mode === 'images-pdf' || mode === 'compress-image';
+  const formats = (addedTools[mode]?.[3] || (images ? '.jpg,.jpeg,.png,.webp' : mode === 'word-pdf' ? '.docx' : '.pdf')).split(',');
+  const maximum = addedTools[mode]?.[4] || (images ? 20 : 1);
   let error;
-  if (chosen.length > (images ? 20 : 1)) {
-    error = images ? 'اختر حتى 20 صورة.' : 'اختر ملفًا واحدًا لهذه الأداة.';
-  } else if (chosen.some(file => !allowed.test(file.name))) {
-    error = 'الصيغ المقبولة: ' + (images ? 'JPG أو PNG أو WEBP' : mode === 'word-pdf' ? 'DOCX' : 'PDF');
+  if (chosen.length > maximum || (mode === 'merge' && chosen.length < 2)) {
+    error = mode === 'merge' ? 'اختر من ملفين إلى 20 ملف PDF.' : images ? 'اختر حتى 20 صورة.' : 'اختر ملفًا واحدًا لهذه الأداة.';
+  } else if (chosen.some(file => !formats.some(format => file.name.toLowerCase().endsWith(format)))) {
+    error = 'الصيغ المقبولة: ' + formats.map(format => format.slice(1).toUpperCase()).join('، ');
   } else if (chosen.some(file => file.size === 0 || file.size > 25 * 1024 * 1024)) {
     error = 'اختر ملفات غير فارغة بحجم لا يتجاوز 25 ميجابايت لكل ملف.';
   }
@@ -67,11 +115,12 @@ function receive(list) {
   files = chosen;
   drop.hidden = true;
   fileState.hidden = false;
-  document.getElementById('fileName').textContent = images && files.length > 1 ? files.length + ' صور محددة' : files[0].name;
+  document.getElementById('fileName').textContent = files.length > 1 ? files.length + ' ملفات محددة' : files[0].name;
   document.getElementById('fileSize').textContent = formatSize(files.reduce((size, file) => size + file.size, 0));
   const badge = document.getElementById('fileBadge');
   badge.textContent = images ? 'IMG' : files[0].name.split('.').pop().toUpperCase();
   badge.style.background = current.dataset.color;
+  configureOptions(mode, files);
   convert.disabled = false;
 }
 function formatSize(n){return n<1024*1024?`${(n/1024).toFixed(1)} كيلوبايت`:`${(n/1024/1024).toFixed(1)} ميجابايت`}
@@ -168,7 +217,10 @@ convert.addEventListener('click', async () => {
   dialog.showModal();
   dialogTitle.focus();
   try {
-    const { blob, extension, message } = await processFiles(mode, batch, updateProgress);
+    const result = addedTools[mode]
+      ? await processAdditional(mode, batch, updateProgress)
+      : await processFiles(mode, batch, updateProgress);
+    const { blob, extension, message } = result;
     if (files !== batch) return;
     const filename = batch[0].name.replace(/\.[^.]+$/, '') + '-sighah.' + extension;
     outputFile = new File([blob], filename, { type: blob.type });
@@ -244,6 +296,256 @@ const pdfResult = async pdf => ({
   blob: new Blob([await pdf.save()], { type: 'application/pdf' }),
   extension: 'pdf'
 });
+
+function option(label, name, attributes) {
+  const wrapper = document.createElement('label');
+  wrapper.textContent = label;
+  const field = document.createElement(attributes.tag || 'input');
+  for (const [key, value] of Object.entries(attributes)) if (key !== 'tag') field[key] = value;
+  field.id = name;
+  wrapper.append(field);
+  options.append(wrapper);
+  return field;
+}
+
+function selectOption(label, name, choices) {
+  const field = option(label, name, { tag: 'select' });
+  for (const [value, text] of choices) field.add(new Option(text, value));
+}
+
+function configureOptions(mode, batch) {
+  options.replaceChildren();
+  if (mode === 'merge') {
+    const list = document.createElement('ol');
+    for (const file of batch) {
+      const row = document.createElement('li');
+      row.textContent = file.name;
+      list.append(row);
+    }
+    options.append(list);
+    option('ترتيب الملفات حسب القائمة', 'pageOrder', { value: batch.map((_, i) => i + 1).join(',') });
+  }
+  if (mode === 'split') option('النطاقات، مثال: 1-3، 4-6. اتركه فارغًا لفصل كل صفحة', 'pageOrder', { placeholder: '1-3، 4-6' });
+  if (mode === 'extract' || mode === 'organize') {
+    option('الصفحات بالترتيب المطلوب، مثال: 3، 1-2', 'pageOrder', { placeholder: '3، 1-2' });
+    if (mode === 'organize') selectOption('تدوير الصفحات المختارة', 'rotation', [['0', 'بدون تدوير'], ['90', '90°'], ['180', '180°'], ['270', '270°']]);
+  }
+  if (mode === 'number') option('رقم البداية', 'startNumber', { type: 'number', min: 0, max: 999999, value: 1 });
+  if (mode === 'watermark') {
+    option('نص العلامة المائية', 'watermarkText', { maxLength: 100 });
+    option('أو اختر شعار JPG أو PNG أو WebP', 'watermarkLogo', { type: 'file', accept: '.jpg,.jpeg,.png,.webp' });
+    option('الشفافية (%)', 'watermarkOpacity', { type: 'number', min: 5, max: 100, value: 30 });
+  }
+  if (mode === 'number' || mode === 'watermark') selectOption('الموضع', 'placement', [
+    ['center', mode === 'number' ? 'أسفل الوسط' : 'وسط الصفحة'], ['right', 'أسفل اليمين'], ['left', 'أسفل اليسار']
+  ]);
+  if (mode === 'compress-image') option('جودة JPG (%)', 'imageQuality', { type: 'number', min: 10, max: 95, value: 65 });
+  options.hidden = !options.childElementCount;
+}
+
+function selectedPages(value, count) {
+  const digits = '٠١٢٣٤٥٦٧٨٩';
+  const text = value.replace(/[٠-٩]/g, digit => digits.indexOf(digit)).trim();
+  if (!text) return Array.from({ length: count }, (_, index) => index);
+  const pages = [];
+  for (const token of text.split(/[,،]/)) {
+    const range = token.trim().match(/^(\d+)(?:\s*[-–]\s*(\d+))?$/);
+    if (!range) throw { arabic: 'اكتب أرقام الصفحات أو النطاقات مثل 3، 1-2.' };
+    const first = Number(range[1]);
+    const last = Number(range[2] || range[1]);
+    if (first < 1 || last < first || last > count || pages.length + last - first >= 1000) {
+      throw { arabic: 'أحد النطاقات خارج عدد الصفحات أو الملفات المتاحة.' };
+    }
+    for (let i = first; i <= last; i++) pages.push(i - 1);
+  }
+  return pages;
+}
+
+async function addSelectedPages(target, source, indices, rotation, degrees) {
+  for (const page of await target.copyPages(source, indices)) {
+    if (rotation) page.setRotation(degrees((page.getRotation().angle + rotation) % 360));
+    target.addPage(page);
+  }
+}
+
+async function recognizeText(file, progress) {
+  let pdf;
+  let worker;
+  try {
+    if (/\.pdf$/i.test(file.name)) {
+      const root = cdn + 'pdfjs-dist@4.10.38/';
+      const pdfjs = await import(root + 'build/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = root + 'build/pdf.worker.min.mjs';
+      pdf = await pdfjs.getDocument({ data: await file.arrayBuffer(), isEvalSupported: false }).promise;
+      if (pdf.numPages > 10) throw { arabic: 'استخراج النص يدعم حتى 10 صفحات لكل ملف.' };
+    }
+    const tesseract = await library('Tesseract', 'tesseract.js@6.0.1/dist/tesseract.min.js');
+    worker = await tesseract.createWorker('ara+eng', 1, {
+      workerPath: cdn + 'tesseract.js@6.0.1/dist/worker.min.js'
+    });
+    const texts = [];
+    const count = pdf ? pdf.numPages : 1;
+    for (let i = 1; i <= count; i++) {
+      let image = file;
+      if (pdf) {
+        const page = await pdf.getPage(i);
+        const size = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: Math.min(2, 2400 / Math.max(size.width, size.height)) });
+        image = document.createElement('canvas');
+        image.width = Math.ceil(viewport.width);
+        image.height = Math.ceil(viewport.height);
+        await page.render({ canvasContext: image.getContext('2d'), viewport }).promise;
+        page.cleanup();
+      }
+      const result = await worker.recognize(image);
+      texts.push(result.data.text.trim());
+      progress(10 + 85 * i / count);
+    }
+    const text = texts.join('\n\n').trim();
+    if (!text) throw { arabic: 'لم يتم العثور على نص واضح في الملف.' };
+    return { blob: new Blob([text], { type: 'text/plain;charset=utf-8' }), extension: 'txt' };
+  } finally {
+    try { await worker?.terminate(); } finally { await pdf?.destroy(); }
+  }
+}
+
+async function imageCanvas(file) {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const scale = Math.min(1, 2600 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  } finally {
+    bitmap.close();
+  }
+}
+
+function encodeCanvas(canvas, type, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image encoding failed')), type, quality);
+  });
+}
+
+function numericOption(id, min, max) {
+  const field = document.getElementById(id);
+  const value = field.valueAsNumber;
+  if (!Number.isInteger(value) || value < min || value > max) {
+    throw { arabic: 'أدخل قيمة صحيحة بين ' + min + ' و' + max + '.' };
+  }
+  return value;
+}
+
+async function processAdditional(mode, batch, progress) {
+  const setting = id => document.getElementById(id)?.value || '';
+  if (mode === 'ocr') return recognizeText(batch[0], progress);
+  if (mode === 'compress-image') {
+    const quality = numericOption('imageQuality', 10, 95) / 100;
+    const entries = [];
+    for (const [index, file] of batch.entries()) {
+      const canvas = await imageCanvas(file);
+      const context = canvas.getContext('2d');
+      context.globalCompositeOperation = 'destination-over';
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      const jpeg = await encodeCanvas(canvas, 'image/jpeg', quality);
+      const original = jpeg.size >= file.size;
+      entries.push({ blob: original ? file : jpeg, extension: original ? file.name.split('.').pop().toLowerCase() : 'jpg' });
+      progress(10 + 80 * (index + 1) / batch.length);
+    }
+    if (entries.length === 1) return {
+      ...entries[0],
+      message: entries[0].blob === batch[0] ? 'لم ينخفض الحجم. رابط التنزيل يحفظ الصورة الأصلية.' : 'حجم الصورة بعد الضغط ' + formatSize(entries[0].blob.size)
+    };
+    const zip = new (await library('JSZip', 'jszip@3.10.1/dist/jszip.min.js'))();
+    entries.forEach(({ blob, extension }, i) => zip.file('image-' + (i + 1) + '.' + extension, blob));
+    return { blob: await zip.generateAsync({ type: 'blob' }), extension: 'zip' };
+  }
+
+  const { PDFDocument, degrees, rgb, StandardFonts } = await library('PDFLib', 'pdf-lib@1.17.1/dist/pdf-lib.min.js');
+  const loadPdf = async file => {
+    const pdf = await PDFDocument.load(await file.arrayBuffer());
+    if (pdf.getPageCount() > 100) throw { arabic: 'يدعم كل ملف PDF حتى 100 صفحة.' };
+    return pdf;
+  };
+  if (mode === 'merge') {
+    const order = selectedPages(setting('pageOrder'), batch.length);
+    if (order.length !== batch.length || new Set(order).size !== batch.length) throw { arabic: 'اكتب رقم كل ملف مرة واحدة.' };
+    const output = await PDFDocument.create();
+    for (const [index, fileIndex] of order.entries()) {
+      const pdf = await loadPdf(batch[fileIndex]);
+      await addSelectedPages(output, pdf, pdf.getPageIndices());
+      progress(10 + 80 * (index + 1) / order.length);
+    }
+    return pdfResult(output);
+  }
+  const pdf = await loadPdf(batch[0]);
+  const count = pdf.getPageCount();
+  progress(10);
+  if (mode === 'split') {
+    const ranges = setting('pageOrder').trim();
+    const groups = (ranges ? ranges.split(/[,،]/) : pdf.getPageIndices().map(i => String(i + 1)));
+    if (groups.length > 100 || groups.some(group => !group.trim())) throw { arabic: 'أدخل نطاقات صالحة حتى 100 نطاق.' };
+    const zip = new (await library('JSZip', 'jszip@3.10.1/dist/jszip.min.js'))();
+    for (const [index, group] of groups.entries()) {
+      const output = await PDFDocument.create();
+      await addSelectedPages(output, pdf, selectedPages(group, count));
+      zip.file('part-' + (index + 1) + '.pdf', await output.save());
+      progress(10 + 80 * (index + 1) / groups.length);
+    }
+    return { blob: await zip.generateAsync({ type: 'blob' }), extension: 'zip' };
+  }
+  if (mode === 'extract' || mode === 'organize') {
+    if (mode === 'extract' && !setting('pageOrder').trim()) throw { arabic: 'حدّد الصفحات التي تريد استخراجها.' };
+    const output = await PDFDocument.create();
+    await addSelectedPages(output, pdf, selectedPages(setting('pageOrder'), count), Number(setting('rotation')), degrees);
+    progress(90);
+    return pdfResult(output);
+  }
+
+  const placement = setting('placement');
+  const horizontal = (width, itemWidth) => placement === 'right' ? Math.max(0, width - itemWidth - 18) :
+    placement === 'left' ? Math.min(18, Math.max(0, width - itemWidth)) : (width - itemWidth) / 2;
+  if (mode === 'number') {
+    const start = numericOption('startNumber', 0, 999999);
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    pdf.getPages().forEach((page, index) => {
+      const text = String(start + index);
+      const size = Math.min(12, page.getWidth() / 10, page.getHeight() / 4);
+      page.drawText(text, { x: horizontal(page.getWidth(), font.widthOfTextAtSize(text, size)), y: size, size, font, color: rgb(.13, .20, .32) });
+      progress(10 + 80 * (index + 1) / count);
+    });
+  } else {
+    const logo = document.getElementById('watermarkLogo').files[0];
+    const text = setting('watermarkText').trim();
+    if (!logo && !text) throw { arabic: 'اكتب نصًا للعلامة المائية أو اختر شعارًا.' };
+    if (logo && (logo.size > 25 * 1024 * 1024 || !/\.(jpe?g|png|webp)$/i.test(logo.name))) throw { arabic: 'اختر شعار JPG أو PNG أو WebP حتى 25 ميجابايت.' };
+    const opacity = numericOption('watermarkOpacity', 5, 100) / 100;
+    const canvas = logo ? await imageCanvas(logo) : document.createElement('canvas');
+    if (!logo) {
+      canvas.width = 1400;
+      canvas.height = 120;
+      const ctx = canvas.getContext('2d');
+      ctx.font = 'bold 78px Arial';
+      ctx.fillStyle = '#17365f';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 700, 60, 1380);
+    }
+    const mark = await pdf.embedPng(await (await encodeCanvas(canvas, 'image/png')).arrayBuffer());
+    pdf.getPages().forEach((page, index) => {
+      const { width, height } = page.getSize();
+      const ratio = Math.min(width * .6 / mark.width, height * .4 / mark.height);
+      const size = mark.scale(ratio);
+      page.drawImage(mark, { ...size, x: horizontal(width, size.width), y: placement === 'center' ? (height - size.height) / 2 : Math.min(18, height - size.height), opacity });
+      progress(10 + 80 * (index + 1) / count);
+    });
+  }
+  return pdfResult(pdf);
+}
 
 async function processFiles(mode, batch, progress) {
   if (mode === 'images-pdf' || mode === 'word-pdf') {

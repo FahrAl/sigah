@@ -267,6 +267,40 @@ button, input { font-family: inherit; }
 .dialog-download { text-decoration: none; }
 .saved-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .saved-actions [hidden] { display: none; }
+.tool-card[hidden], .tool-options[hidden] { display: none; }
+.tool-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-block-end: 20px; }
+.tool-filters button {
+  padding: 8px 14px;
+  border: 1px solid #cfddf2;
+  border-radius: 9999px;
+  background: #f8fbff;
+  color: #25416b;
+  font: inherit;
+  cursor: pointer;
+}
+.tool-filters button[aria-pressed="true"] { background: #193960; color: #fff; }
+.tool-options {
+  display: grid;
+  gap: 12px;
+  margin-block-start: 16px;
+  padding: 16px;
+  border: 1px solid #dce6f5;
+  border-radius: 16px;
+  background: #f6f9ff;
+  text-align: start;
+}
+.tool-options label { display: grid; gap: 6px; font-weight: 700; }
+.tool-options :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid #cbd9ee;
+  border-radius: 10px;
+  background: white;
+  color: #172d4e;
+  font: inherit;
+}
+.tool-options ol { margin: 0; padding-inline-start: 24px; overflow-wrap: anywhere; }
 .tool-page[hidden], .is-tool-page main > :not(.tool-page) { display: none; }
 .tool-page { min-height: 65vh; padding-block: clamp(34px, 7vw, 78px); text-align: center; }
 .tool-page > h1 { margin: 18px 0 10px; font-size: clamp(2.35rem, 7vw, 4.25rem); letter-spacing: normal; }

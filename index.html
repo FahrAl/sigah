@@ -54,6 +54,7 @@
 
     <section class="tools-section container" id="tools">
       <div class="section-heading"><h2>أدوات الملفات</h2><p>اختر أداة ثم أضف ملفك للبدء.</p></div>
+      <div id="toolFilters" class="tool-filters" aria-label="فروع الأدوات"></div>
       <div class="tools-grid">
         <button class="tool-card active" data-tool="word-pdf" data-accept=".docx" data-label="Word إلى PDF" data-color="#e25c4d">
           <span class="tool-icon coral" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12l1.3 4L12 13l2.7 3 1.3-4"/></svg></span><span class="tool-text"><strong>Word إلى PDF</strong><small>حوّل نص DOCX إلى صفحات مصوّرة</small></span><span class="card-go">‹</span>
@@ -87,7 +88,8 @@
           <em id="fileHint">ملف DOCX واحد، حتى 25 ميجابايت. يتحول النص إلى صفحات مصوّرة.</em>
         </label>
         <div class="file-state" id="fileState" hidden><div class="file-badge" id="fileBadge">DOC</div><div class="file-info"><strong id="fileName"></strong><small id="fileSize"></small><div class="progress"><span id="progressBar"></span></div><em id="statusText">جاهز للمعالجة</em></div><button id="removeFile" aria-label="حذف الملف">×</button></div>
-        <button class="convert-btn" id="convertBtn" disabled>ابدأ التحويل</button>
+        <div id="toolOptions" class="tool-options" hidden></div>
+        <button class="convert-btn" id="convertBtn" disabled>ابدأ المعالجة</button>
         <div class="saved-actions">
           <a id="savedDownload" class="convert-btn" hidden>تنزيل الملف</a>
           <button id="newFile" class="new-file-btn" type="button" hidden>اختيار ملف جديد</button>
