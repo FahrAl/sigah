@@ -21,10 +21,33 @@ download.style.display = 'none';
 convert.after(download);
 
 let running = false;
+let outputFile;
+const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function shareableDownload() {
+  return isAppleMobile && outputFile && typeof navigator.share === 'function' &&
+    navigator.canShare?.({ files: [outputFile] });
+}
+
+download.addEventListener('click', async event => {
+  if (!shareableDownload()) return;
+  event.preventDefault();
+  try {
+    await navigator.share({ files: [outputFile] });
+  } catch (error) {
+    if (error.name !== 'AbortError') {
+      showToast('تعذر فتح خيارات الحفظ. جرّب فتح صيغة في Safari.');
+    }
+  }
+});
+
 function clearDownload() {
+  outputFile = undefined;
   if (download.hasAttribute('href')) URL.revokeObjectURL(download.href);
   download.removeAttribute('href');
   download.style.display = 'none';
+  convert.style.display = '';
   document.getElementById('statusText').textContent = 'جاهز للمعالجة';
 }
 tools.forEach(card => card.addEventListener('click', clearDownload));
@@ -54,11 +77,17 @@ convert.addEventListener('click', async () => {
   try {
     const { blob, extension, message } = await processFiles(mode, batch);
     if (files !== batch) return;
-    download.href = URL.createObjectURL(blob);
-    download.download = batch[0].name.replace(/\.[^.]+$/, '') + '-sighah.' + extension;
+    const filename = batch[0].name.replace(/\.[^.]+$/, '') + '-sighah.' + extension;
+    outputFile = new File([blob], filename, { type: blob.type });
+    // Keep the real MIME type for native sharing and request a download for anchor fallback.
+    download.href = URL.createObjectURL(new Blob([outputFile], { type: 'application/octet-stream' }));
+    download.download = filename;
+    download.textContent = shareableDownload() ? 'حفظ الملف' : 'تنزيل الملف';
     download.style.display = 'block';
+    convert.style.display = 'none';
     bar.style.width = '100%';
-    status.textContent = message || 'الملف جاهز للتنزيل';
+    status.textContent = [message || 'الملف جاهز للتنزيل',
+      shareableDownload() ? 'اختر «حفظ في الملفات» من قائمة المشاركة.' : ''].filter(Boolean).join(' ');
   } catch (error) {
     if (files === batch) status.textContent = error.arabic || 'تعذرت المعالجة. تحقق من الملف واتصال الإنترنت ثم حاول مجدداً.';
   } finally {
