@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="صيغة — أدوات عربية سريعة وآمنة لتحويل وضغط الملفات." />
+  <title>صيغة | حوّل ملفاتك بسهولة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+  <style>.dropzone[hidden] { display: none; }</style>
+</head>
+<body>
+  <header class="nav-wrap">
+    <nav class="nav container" aria-label="التنقل الرئيسي">
+      <a class="brand" href="#top" aria-label="صيغة - الرئيسية"><span class="brand-mark">ص</span><span>صيغة</span></a>
+      <div class="nav-links"><a href="#tools">الأدوات</a><a href="#why">لماذا صيغة؟</a><a href="#faq">الأسئلة الشائعة</a></div>
+      <a class="nav-cta" href="#tools">ابدأ الآن</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero container">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> أدوات ملفات عربية موثوقة</div>
+        <h1>ملفاتك،<br><em>بالصيغة التي تريدها.</em></h1>
+        <p>حوّل واضغط ملفاتك بسرعة وأمان، من مكان واحد وبدون خطوات معقدة.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#tools">استكشف الأدوات</a><span class="privacy-note"><span>✓</span> معالجة آمنة وخصوصية كاملة</span></div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="file-card file-back"><b>DOCX</b><i></i><i></i><i></i></div>
+        <div class="orbit"><span>+</span><span>×</span><span>•</span></div>
+        <div class="file-card file-front"><div class="pdf-fold"></div><strong>PDF</strong><small>جاهز للتنزيل</small><div class="done">✓</div></div>
+        <div class="float-pill top-pill"><span>⚡</span> تحويل سريع</div>
+        <div class="float-pill bottom-pill"><span>🔒</span> ملفاتك محمية</div>
+      </div>
+    </section>
+
+    <section class="trust-strip"><div class="container"><span>بسيطة</span><b>•</b><span>سريعة</span><b>•</b><span>آمنة</span><b>•</b><span>بدون تسجيل</span></div></section>
+
+    <section class="tools-section container" id="tools">
+      <div class="section-heading"><div><span class="section-kicker">كل ما تحتاجه</span><h2>أدواتك في مكان واحد</h2></div><p>اختر الأداة المناسبة، ارفع ملفك، واترك الباقي علينا.</p></div>
+      <div class="tools-grid">
+        <button class="tool-card active" data-tool="word-pdf" data-accept=".docx" data-label="Word إلى PDF" data-color="#e25c4d">
+          <span class="tool-icon coral"><span>W</span><b>PDF</b></span><span class="tool-text"><strong>Word إلى PDF</strong><small>حوّل مستندات Word إلى PDF</small></span><span class="card-go">‹</span>
+        </button>
+        <button class="tool-card" data-tool="pdf-word" data-accept=".pdf" data-label="PDF إلى Word" data-color="#287b70">
+          <span class="tool-icon teal"><span>PDF</span><b>W</b></span><span class="tool-text"><strong>PDF إلى Word</strong><small>حوّل ملفات PDF إلى Word</small></span><span class="card-go">‹</span>
+        </button>
+        <button class="tool-card" data-tool="compress" data-accept=".pdf" data-label="ضغط PDF" data-color="#6f62a8">
+          <span class="tool-icon violet"><span>↓</span><b>PDF</b></span><span class="tool-text"><strong>ضغط PDF</strong><small>صغّر حجم PDF بجودة عالية</small></span><span class="card-go">‹</span>
+        </button>
+        <button class="tool-card" data-tool="images-pdf" data-accept="image/*" data-label="صور إلى PDF" data-color="#d49331" data-multiple="true">
+          <span class="tool-icon gold"><span>▧</span><b>PDF</b></span><span class="tool-text"><strong>صور إلى PDF</strong><small>اجمع صورك في ملف PDF واحد</small></span><span class="card-go">‹</span>
+        </button>
+        <button class="tool-card" data-tool="pdf-images" data-accept=".pdf" data-label="PDF إلى صور" data-color="#3478a3">
+          <span class="tool-icon blue"><span>PDF</span><b>▧</b></span><span class="tool-text"><strong>PDF إلى صور</strong><small>حوّل صفحات PDF إلى صور واضحة</small></span><span class="card-go">‹</span>
+        </button>
+      </div>
+
+      <div class="workspace" id="workspace">
+        <div class="workspace-head"><div><span class="live-dot"></span><strong id="workspaceTitle">Word إلى PDF</strong></div><button id="closeWorkspace" aria-label="إغلاق">×</button></div>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="fileInput" accept=".docx" hidden />
+          <span class="upload-icon">⇧</span><strong>اسحب ملفك هنا</strong><small>أو اضغط لاختيار ملف من جهازك</small><span class="choose-btn">اختر ملفاً</span><em id="fileHint">DOCX — تحويل النص فقط، حتى 25 ميجابايت</em>
+        </label>
+        <div class="file-state" id="fileState" hidden><div class="file-badge" id="fileBadge">DOC</div><div class="file-info"><strong id="fileName"></strong><small id="fileSize"></small><div class="progress"><span id="progressBar"></span></div><em id="statusText">جاهز للمعالجة</em></div><button id="removeFile" aria-label="حذف الملف">×</button></div>
+        <button class="convert-btn" id="convertBtn" disabled>ابدأ التحويل</button>
+        <p class="local-note">تتم المعالجة في متصفحك، ولا تُرفع ملفاتك إلى خادم.</p>
+      </div>
+    </section>
+
+    <section class="why" id="why"><div class="container why-grid"><div><span class="section-kicker">مصممة لراحتك</span><h2>لماذا تختار صيغة؟</h2><p>تجربة بسيطة تهتم بالتفاصيل، من أول نقرة حتى يصبح ملفك جاهزاً.</p></div><div class="benefits"><article><span>⚡</span><div><strong>سرعة بلا انتظار</strong><p>معالجة محسّنة لتنجز ملفاتك في ثوانٍ.</p></div></article><article><span>◆</span><div><strong>جودة يمكنك الوثوق بها</strong><p>نحافظ على تنسيق ودقة ملفاتك قدر الإمكان.</p></div></article><article><span>⌁</span><div><strong>خصوصيتك أولاً</strong><p>اتصال آمن وملفات تُحذف تلقائياً.</p></div></article></div></div></section>
+
+    <section class="faq container" id="faq"><span class="section-kicker">لديك سؤال؟</span><h2>الأسئلة الشائعة</h2><details><summary>هل استخدام صيغة مجاني؟</summary><p>نعم، الأدوات الأساسية متاحة مجاناً وبدون حاجة لإنشاء حساب.</p></details><details><summary>هل ملفاتي آمنة؟</summary><p>صُممت التجربة لتقليل الاحتفاظ بالملفات، مع معالجة آمنة وحذف تلقائي بعد الانتهاء.</p></details><details><summary>ما الحد الأقصى لحجم الملف؟</summary><p>يدعم الإصدار الحالي الملفات حتى 25 ميجابايت.</p></details></section>
+  </main>
+
+  <footer><div class="container"><a class="brand" href="#top"><span class="brand-mark">ص</span><span>صيغة</span></a><p>أدواتك، بصيغة أبسط.</p><span>© 2026 صيغة</span></div></footer>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
