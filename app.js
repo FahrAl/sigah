@@ -13,12 +13,32 @@ function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTim
 function receive(list){const chosen=[...list];if(!chosen.length)return;if(chosen.some(f=>f.size>25*1024*1024)){showToast('حجم الملف أكبر من الحد المسموح');return}if(current.dataset.tool==='images-pdf'&&chosen.some(f=>!f.type.startsWith('image/'))){showToast('اختر ملفات صور فقط');return}files=chosen;drop.hidden=true;fileState.hidden=false;document.getElementById('fileName').textContent=files.length>1?`${files.length} صور محددة`:files[0].name;document.getElementById('fileSize').textContent=formatSize(files.reduce((n,f)=>n+f.size,0));document.getElementById('fileBadge').textContent=current.dataset.tool==='images-pdf'?'IMG':(files[0].name.split('.').pop()||'FILE').toUpperCase();document.getElementById('fileBadge').style.background=current.dataset.color;convert.disabled=false}
 function formatSize(n){return n<1024*1024?`${(n/1024).toFixed(1)} كيلوبايت`:`${(n/1024/1024).toFixed(1)} ميجابايت`}
 input.addEventListener('change',e=>receive(e.target.files));['dragenter','dragover'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>receive(e.dataTransfer.files));
-const download = document.createElement('a');
-download.className = 'convert-btn';
-download.style.cssText = 'text-align:center;text-decoration:none';
-download.textContent = 'تنزيل الملف';
-download.style.display = 'none';
-convert.after(download);
+const dialog = document.getElementById('conversionDialog');
+const download = document.getElementById('conversionDownload');
+const dialogTitle = document.getElementById('conversionTitle');
+const dialogMessage = document.getElementById('conversionMessage');
+const dialogClose = dialog.querySelector('.dialog-close');
+const ring = document.getElementById('conversionRing');
+const resultIcon = document.getElementById('conversionResult');
+const percentLabel = document.getElementById('conversionPercent');
+
+function updateProgress(progress) {
+  const value = Math.round(progress);
+  ring.style.setProperty('--progress', value + '%');
+  ring.setAttribute('aria-valuenow', value);
+  percentLabel.textContent = value.toLocaleString('ar') + '٪';
+}
+
+dialog.addEventListener('cancel', event => {
+  if (running) event.preventDefault();
+});
+dialog.addEventListener('close', () => {
+  if (outputFile) {
+    reset();
+    clearDownload();
+    if (workspace.classList.contains('open')) current.focus();
+  }
+});
 
 let running = false;
 let outputFile;
@@ -37,7 +57,7 @@ download.addEventListener('click', async event => {
     await navigator.share({ files: [outputFile] });
   } catch (error) {
     if (error.name !== 'AbortError') {
-      showToast('تعذر فتح خيارات الحفظ. جرّب فتح صيغة في Safari.');
+      dialogMessage.textContent = 'تعذر فتح خيارات الحفظ. جرّب فتح صيغة في Safari.';
     }
   }
 });
@@ -46,7 +66,7 @@ function clearDownload() {
   outputFile = undefined;
   if (download.hasAttribute('href')) URL.revokeObjectURL(download.href);
   download.removeAttribute('href');
-  download.style.display = 'none';
+  download.hidden = true;
   convert.style.display = '';
   document.getElementById('statusText').textContent = 'جاهز للمعالجة';
 }
@@ -74,8 +94,16 @@ convert.addEventListener('click', async () => {
   const bar = document.getElementById('progressBar');
   bar.style.width = '0';
   status.textContent = 'جارٍ معالجة الملف في متصفحك…';
+  dialogTitle.textContent = 'جارٍ تحويل الملف';
+  dialogMessage.textContent = batch.length > 1 ? batch.length + ' ملفات' : batch[0].name;
+  dialogClose.disabled = true;
+  ring.hidden = false;
+  resultIcon.hidden = true;
+  updateProgress(0);
+  dialog.showModal();
+  dialogTitle.focus();
   try {
-    const { blob, extension, message } = await processFiles(mode, batch);
+    const { blob, extension, message } = await processFiles(mode, batch, updateProgress);
     if (files !== batch) return;
     const filename = batch[0].name.replace(/\.[^.]+$/, '') + '-sighah.' + extension;
     outputFile = new File([blob], filename, { type: blob.type });
@@ -83,15 +111,31 @@ convert.addEventListener('click', async () => {
     download.href = URL.createObjectURL(new Blob([outputFile], { type: 'application/octet-stream' }));
     download.download = filename;
     download.textContent = shareableDownload() ? 'حفظ الملف' : 'تنزيل الملف';
-    download.style.display = 'block';
+    updateProgress(100);
+    ring.hidden = true;
+    resultIcon.textContent = '✓';
+    resultIcon.dataset.state = 'success';
+    resultIcon.hidden = false;
+    dialogTitle.textContent = 'ملفك جاهز!';
+    download.hidden = false;
     convert.style.display = 'none';
     bar.style.width = '100%';
     status.textContent = [message || 'الملف جاهز للتنزيل',
       shareableDownload() ? 'اختر «حفظ في الملفات» من قائمة المشاركة.' : ''].filter(Boolean).join(' ');
+    dialogMessage.textContent = status.textContent;
   } catch (error) {
-    if (files === batch) status.textContent = error.arabic || 'تعذرت المعالجة. تحقق من الملف واتصال الإنترنت ثم حاول مجدداً.';
+    if (files === batch) {
+      status.textContent = error.arabic || 'تحقق من الملف واتصال الإنترنت ثم حاول مجدداً.';
+      dialogTitle.textContent = 'تعذّر تحويل الملف';
+      dialogMessage.textContent = status.textContent;
+      ring.hidden = true;
+      resultIcon.textContent = '!';
+      resultIcon.dataset.state = 'error';
+      resultIcon.hidden = false;
+    }
   } finally {
     running = false;
+    dialogClose.disabled = false;
     convert.disabled = !files.length;
   }
 });
@@ -131,10 +175,11 @@ const pdfResult = async pdf => ({
   extension: 'pdf'
 });
 
-async function processFiles(mode, batch) {
+async function processFiles(mode, batch, progress) {
   if (mode === 'images-pdf' || mode === 'word-pdf') {
     const { PDFDocument } = await library('PDFLib', 'pdf-lib@1.17.1/dist/pdf-lib.min.js');
     const pdf = await PDFDocument.create();
+    progress(10);
     if (mode === 'word-pdf') {
       const mammoth = await library('mammoth', 'mammoth@1.11.0/mammoth.browser.min.js');
       const { value } = await mammoth.extractRawText({ arrayBuffer: await batch[0].arrayBuffer() });
@@ -165,7 +210,8 @@ async function processFiles(mode, batch) {
         ctx.fillText(text, rtl ? 1110 : 80, y, 1030);
         y += 44;
       }
-      for (const paragraph of value.trim().split(/\r?\n/)) {
+      const paragraphs = value.trim().split(/\r?\n/);
+      for (const [index, paragraph] of paragraphs.entries()) {
         const rtl = /^[^\p{L}]*[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(paragraph);
         let row = '';
         for (const word of paragraph.trim().split(/\s+/)) {
@@ -176,10 +222,11 @@ async function processFiles(mode, batch) {
           } else row = next;
         }
         await line(row, rtl);
+        progress(15 + 75 * (index + 1) / paragraphs.length);
       }
       await savePage();
     } else {
-      for (const file of batch) {
+      for (const [index, file] of batch.entries()) {
         const bitmap = await createImageBitmap(file);
         try {
           const scale = Math.min(1, 2400 / Math.max(bitmap.width, bitmap.height));
@@ -195,6 +242,7 @@ async function processFiles(mode, batch) {
         } finally {
           bitmap.close();
         }
+        progress(10 + 80 * (index + 1) / batch.length);
       }
     }
     return pdfResult(pdf);
@@ -210,6 +258,7 @@ async function processFiles(mode, batch) {
     cMapPacked: true,
     standardFontDataUrl: pdfRoot + 'standard_fonts/'
   }).promise;
+  progress(10);
   try {
     if (source.numPages > 100) throw { arabic: 'تدعم هذه الأداة حتى 100 صفحة لكل ملف.' };
     if (mode === 'pdf-word') {
@@ -232,6 +281,7 @@ async function processFiles(mode, batch) {
         hasText ||= lines.some(Boolean);
         sections.push({ children: (lines.length ? lines : ['']).map(text =>
           new docx.Paragraph({ text, bidirectional: /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(text) })) });
+        progress(10 + 80 * i / source.numPages);
       }
       if (!hasText) throw { arabic: 'لم نجد نصاً قابلاً للاستخراج. الملفات الممسوحة ضوئياً تحتاج إلى OCR.' };
       return {
@@ -255,6 +305,7 @@ async function processFiles(mode, batch) {
       if (compress) await addImage(pdf, await jpeg.arrayBuffer(), size.width, size.height);
       else zip.file('page-' + i + '.jpg', jpeg);
       page.cleanup();
+      progress(10 + 80 * i / source.numPages);
     }
     if (!compress) return { blob: await zip.generateAsync({ type: 'blob' }), extension: 'zip' };
     const result = await pdfResult(pdf);

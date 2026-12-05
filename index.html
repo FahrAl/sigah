@@ -115,6 +115,16 @@
       <span>© 2026 صيغة</span>
     </div>
   </footer>
+  <dialog id="conversionDialog" class="conversion-dialog" aria-labelledby="conversionTitle" aria-describedby="conversionMessage">
+    <form method="dialog"><button class="dialog-close" aria-label="إغلاق" disabled>×</button></form>
+    <div id="conversionRing" class="conversion-ring" role="progressbar" aria-label="تقدّم التحويل" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <span id="conversionPercent" aria-hidden="true">0٪</span>
+    </div>
+    <div id="conversionResult" class="conversion-result" aria-hidden="true" hidden></div>
+    <h2 id="conversionTitle" tabindex="-1">جارٍ تحويل الملف</h2>
+    <p id="conversionMessage" role="status"></p>
+    <a id="conversionDownload" class="convert-btn dialog-download" hidden>تنزيل الملف</a>
+  </dialog>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
 </body>

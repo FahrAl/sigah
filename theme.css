@@ -107,6 +107,75 @@ button, input { font-family: inherit; }
   background: linear-gradient(155deg, #ffffff94, transparent), var(--icon-tint);
   box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px #172a251c, 0 4px 10px #1d1d1f14;
 }
+.tool-card .tool-icon {
+  width: 68px;
+  height: 68px;
+  border: 1px solid #fffd;
+  border-radius: 19px;
+  font-size: 1.15rem;
+}
+.tool-card .tool-icon b {
+  inset: auto auto -4px -5px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  padding: 3px 7px;
+  background: #fffffff2;
+  font-size: .72rem;
+  line-height: 1.15;
+}
+.conversion-dialog {
+  width: min(390px, calc(100% - 32px));
+  box-sizing: border-box;
+  padding: 34px 24px 26px;
+  color: var(--ink);
+  background: #f6fffa;
+  border: 1px solid white;
+  border-radius: 28px;
+  box-shadow: 0 24px 90px #10362944;
+  text-align: center;
+}
+.conversion-dialog::backdrop { background: #123b325e; }
+.conversion-dialog [hidden] { display: none; }
+.dialog-close {
+  position: absolute;
+  inset: 12px auto auto 12px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--teal);
+  background: #e0f1ea;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.dialog-close:disabled { visibility: hidden; }
+.conversion-ring, .conversion-result {
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  margin-inline: auto;
+  border-radius: 50%;
+  color: var(--teal);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+.conversion-ring {
+  background: conic-gradient(#168b70 var(--progress, 0%), #d4ebe2 0);
+}
+.conversion-ring > span {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: #f6fffa;
+}
+.conversion-result { background: #daf4e8; font-size: 2rem; }
+.conversion-result[data-state="error"] { background: #fce8e5; color: #862f26; }
+.conversion-dialog h2 { margin: 18px 0 0; }
+.conversion-dialog p { margin: 8px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.dialog-download { text-decoration: none; }
 .coral { --icon-tint: #f8cac5; }
 .teal { --icon-tint: #bcebdd; }
 .violet { --icon-tint: #ded2fb; }
