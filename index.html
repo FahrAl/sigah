@@ -23,16 +23,21 @@
     <nav class="nav container" aria-label="التنقل الرئيسي">
       <a class="brand" href="#top" aria-label="صيغة - الرئيسية"><span class="brand-mark">ص</span><span>صيغة</span></a>
       <div class="nav-links"><a href="#tools">الأدوات</a><a href="#why">لماذا صيغة؟</a><a href="#faq">الأسئلة الشائعة</a></div>
-      <a class="nav-cta" href="#tools">ابدأ الآن</a>
     </nav>
   </header>
 
   <main id="top">
+    <section id="toolPage" class="tool-page container" hidden aria-labelledby="toolPageTitle">
+      <a class="tool-page-back" href="./#tools">كل الأدوات</a>
+      <h1 id="toolPageTitle"></h1>
+      <p id="toolPageDescription"></p>
+      <div id="toolPageWorkspace"></div>
+    </section>
     <section class="hero container">
       <div class="hero-copy">
         <h1>ملفاتك،<br><em>بالصيغة التي تريدها.</em></h1>
         <p>حوّل مستندات Word والصور، واضغط ملفات PDF مباشرة من متصفحك.</p>
-        <div class="hero-actions"><a class="primary-btn" href="#tools">استكشف الأدوات</a><span class="privacy-note"><span aria-hidden="true">✓</span> ملفاتك تبقى على جهازك</span></div>
+        <div class="hero-actions"><span class="privacy-note"><span aria-hidden="true">✓</span> ملفاتك تبقى على جهازك</span></div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-demo">
@@ -51,19 +56,19 @@
       <div class="section-heading"><h2>أدوات الملفات</h2><p>اختر أداة ثم أضف ملفك للبدء.</p></div>
       <div class="tools-grid">
         <button class="tool-card active" data-tool="word-pdf" data-accept=".docx" data-label="Word إلى PDF" data-color="#e25c4d">
-          <span class="tool-icon coral" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12l1.3 4L12 13l2.7 3 1.3-4"/></svg></span><span class="tool-text"><strong>Word إلى PDF</strong><small>حوّل مستندات Word إلى PDF</small></span><span class="card-go">‹</span>
+          <span class="tool-icon coral" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12l1.3 4L12 13l2.7 3 1.3-4"/></svg></span><span class="tool-text"><strong>Word إلى PDF</strong><small>حوّل نص DOCX إلى صفحات مصوّرة</small></span><span class="card-go">‹</span>
         </button>
         <button class="tool-card" data-tool="pdf-word" data-accept=".pdf" data-label="PDF إلى Word" data-color="#28507b">
-          <span class="tool-icon teal" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 11h6m-6 4h6m-6 3h4"/></svg></span><span class="tool-text"><strong>PDF إلى Word</strong><small>حوّل ملفات PDF إلى Word</small></span><span class="card-go">‹</span>
+          <span class="tool-icon teal" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 11h6m-6 4h6m-6 3h4"/></svg></span><span class="tool-text"><strong>PDF إلى Word</strong><small>استخرج النص القابل للتحديد إلى DOCX</small></span><span class="card-go">‹</span>
         </button>
         <button class="tool-card" data-tool="compress" data-accept=".pdf" data-label="ضغط PDF" data-color="#6f62a8">
-          <span class="tool-icon violet" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v4h4M19 3v4h-4M5 21v-4h4m10 4v-4h-4M3 5l6 6m12-6-6 6M3 19l6-6m12 6-6-6"/></svg></span><span class="tool-text"><strong>ضغط PDF</strong><small>صغّر حجم PDF بجودة عالية</small></span><span class="card-go">‹</span>
+          <span class="tool-icon violet" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v4h4M19 3v4h-4M5 21v-4h4m10 4v-4h-4M3 5l6 6m12-6-6 6M3 19l6-6m12 6-6-6"/></svg></span><span class="tool-text"><strong>ضغط PDF</strong><small>قلّل الحجم بتحويل الصفحات إلى صور</small></span><span class="card-go">‹</span>
         </button>
-        <button class="tool-card" data-tool="images-pdf" data-accept="image/*" data-label="صور إلى PDF" data-color="#d49331" data-multiple="true">
-          <span class="tool-icon gold" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM4 17l5-5 3 3 3-5 5 6M7 9h1"/></svg></span><span class="tool-text"><strong>صور إلى PDF</strong><small>اجمع صورك في ملف PDF واحد</small></span><span class="card-go">‹</span>
+        <button class="tool-card" data-tool="images-pdf" data-accept=".jpg,.jpeg,.png,.webp" data-label="صور إلى PDF" data-color="#d49331" data-multiple="true">
+          <span class="tool-icon gold" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM4 17l5-5 3 3 3-5 5 6M7 9h1"/></svg></span><span class="tool-text"><strong>صور إلى PDF</strong><small>اجمع حتى 20 صورة في ملف PDF</small></span><span class="card-go">‹</span>
         </button>
         <button class="tool-card" data-tool="pdf-images" data-accept=".pdf" data-label="PDF إلى صور" data-color="#3478a3">
-          <span class="tool-icon blue" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14v12H3zM7 20h14V8M4 14l4-4 3 3 2-2 3 3"/></svg></span><span class="tool-text"><strong>PDF إلى صور</strong><small>حوّل صفحات PDF إلى صور واضحة</small></span><span class="card-go">‹</span>
+          <span class="tool-icon blue" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14v12H3zM7 20h14V8M4 14l4-4 3 3 2-2 3 3"/></svg></span><span class="tool-text"><strong>PDF إلى صور</strong><small>نزّل الصفحات بصيغة JPG داخل ZIP</small></span><span class="card-go">‹</span>
         </button>
       </div>
 
@@ -79,10 +84,14 @@
           <strong>أضف ملفاتك</strong>
           <small>اسحبها إلى هذه المساحة أو اخترها من جهازك.</small>
           <span class="choose-btn" id="chooseFileLabel">اختيار الملفات</span>
-          <em id="fileHint">DOCX — تحويل النص فقط، حتى 25 ميجابايت</em>
+          <em id="fileHint">ملف DOCX واحد، حتى 25 ميجابايت. يتحول النص إلى صفحات مصوّرة.</em>
         </label>
         <div class="file-state" id="fileState" hidden><div class="file-badge" id="fileBadge">DOC</div><div class="file-info"><strong id="fileName"></strong><small id="fileSize"></small><div class="progress"><span id="progressBar"></span></div><em id="statusText">جاهز للمعالجة</em></div><button id="removeFile" aria-label="حذف الملف">×</button></div>
         <button class="convert-btn" id="convertBtn" disabled>ابدأ التحويل</button>
+        <div class="saved-actions">
+          <a id="savedDownload" class="convert-btn" hidden>تنزيل الملف</a>
+          <button id="newFile" class="new-file-btn" type="button" hidden>اختيار ملف جديد</button>
+        </div>
         <p class="local-note">تتم المعالجة في متصفحك، ولا تُرفع ملفاتك إلى خادم.</p>
       </div>
     </section>
@@ -110,7 +119,7 @@
       </div>
     </section>
 
-    <section class="faq container" id="faq"><span class="section-kicker">لديك سؤال؟</span><h2>الأسئلة الشائعة</h2><details><summary>هل استخدام صيغة مجاني؟</summary><p>نعم، الأدوات الأساسية متاحة مجاناً وبدون حاجة لإنشاء حساب.</p></details><details><summary>هل ملفاتي آمنة؟</summary><p>صُممت التجربة لتقليل الاحتفاظ بالملفات، مع معالجة آمنة وحذف تلقائي بعد الانتهاء.</p></details><details><summary>ما الحد الأقصى لحجم الملف؟</summary><p>يدعم الإصدار الحالي الملفات حتى 25 ميجابايت.</p></details></section>
+    <section class="faq container" id="faq"><span class="section-kicker">لديك سؤال؟</span><h2>الأسئلة الشائعة</h2><details><summary>هل استخدام صيغة مجاني؟</summary><p>نعم، الأدوات الأساسية متاحة مجاناً وبدون حاجة لإنشاء حساب.</p></details><details><summary>هل ملفاتي آمنة؟</summary><p>تتم المعالجة داخل متصفحك، ولا تُرفع ملفاتك إلى خادم للتحويل.</p></details><details><summary>ما الحد الأقصى لحجم الملف؟</summary><p>الحد 25 ميجابايت لكل ملف. أدوات PDF تدعم حتى 100 صفحة، وأداة صور إلى PDF تقبل حتى 20 صورة.</p></details></section>
   </main>
 
   <footer>

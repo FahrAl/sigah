@@ -1,20 +1,85 @@
 const tools=document.querySelectorAll('.tool-card'),workspace=document.getElementById('workspace'),title=document.getElementById('workspaceTitle'),input=document.getElementById('fileInput'),drop=document.getElementById('dropzone'),fileState=document.getElementById('fileState'),convert=document.getElementById('convertBtn'),toast=document.getElementById('toast');let current=tools[0],files=[];
 const hints={
-  'word-pdf':'DOCX — تحويل النص فقط، حتى 25 ميجابايت',
-  'pdf-word':'PDF — استخراج النص القابل للتحديد، حتى 100 صفحة',
-  'compress':'PDF — الضغط يحول الصفحات إلى صور وقد يؤثر على الوضوح والبحث',
-  'images-pdf':'JPG أو PNG أو WEBP — حتى 20 صورة',
-  'pdf-images':'PDF — تنزيل صور JPG في ملف ZIP، حتى 100 صفحة'
+  'word-pdf':'ملف DOCX واحد، حتى 25 ميجابايت. يتحول النص إلى صفحات مصوّرة.',
+  'pdf-word':'ملف PDF واحد، حتى 25 ميجابايت و100 صفحة. يدعم النص القابل للتحديد.',
+  'compress':'ملف PDF واحد، حتى 25 ميجابايت و100 صفحة. قد يتأثر الوضوح والبحث.',
+  'images-pdf':'حتى 20 صورة بصيغة JPG أو PNG أو WEBP، بحد 25 ميجابايت لكل صورة.',
+  'pdf-images':'ملف PDF واحد، حتى 25 ميجابايت و100 صفحة. النتيجة صور JPG داخل ZIP.'
 };
-function selectTool(card){tools.forEach(x=>x.classList.remove('active'));card.classList.add('active');current=card;title.textContent=card.dataset.label;input.accept=card.dataset.accept;input.multiple=card.dataset.multiple==='true';document.getElementById('fileHint').textContent=hints[card.dataset.tool];reset();workspace.classList.add('open');setTimeout(()=>workspace.scrollIntoView({behavior:'smooth',block:'center'}),80)}
-tools.forEach(card=>card.addEventListener('click',()=>selectTool(card)));document.getElementById('closeWorkspace').onclick=()=>workspace.classList.remove('open');document.getElementById('removeFile').onclick=reset;
+const toolRoute = new URLSearchParams(location.search).get('tool');
+const routedTool = [...tools].find(card => card.dataset.tool === toolRoute);
+for (const card of tools) {
+  card.addEventListener('click', () => {
+    const url = new URL(location.href);
+    url.searchParams.set('tool', card.dataset.tool);
+    url.hash = '';
+    location.assign(url);
+  });
+}
+document.getElementById('closeWorkspace').onclick = () => workspace.classList.remove('open');
+document.getElementById('removeFile').onclick = reset;
+
+if (routedTool) {
+  const page = document.getElementById('toolPage');
+  document.body.classList.add('is-tool-page');
+  page.hidden = false;
+  document.getElementById('toolPageTitle').textContent = routedTool.dataset.label;
+  document.getElementById('toolPageDescription').textContent = routedTool.querySelector('.tool-text small').textContent;
+  document.getElementById('toolPageWorkspace').append(workspace);
+  document.title = routedTool.dataset.label + ' | صيغة';
+  current = routedTool;
+  input.accept = current.dataset.accept;
+  input.multiple = current.dataset.multiple === 'true';
+  title.textContent = current.dataset.label;
+  document.getElementById('fileHint').textContent = hints[toolRoute];
+  document.getElementById('chooseFileLabel').textContent = ({
+    'word-pdf': 'اختر ملف Word',
+    'images-pdf': 'اختر الصور'
+  })[toolRoute] || 'اختر ملف PDF';
+  workspace.classList.add('open');
+  document.querySelectorAll('a.brand').forEach(link => { link.href = './'; });
+  for (const link of document.querySelectorAll('.nav-links a')) {
+    link.setAttribute('href', './' + link.getAttribute('href'));
+  }
+}
 function reset(){files=[];input.value='';drop.hidden=false;fileState.hidden=true;convert.disabled=true;document.getElementById('progressBar').style.width='0'}
 function showToast(msg){toast.textContent=msg;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3000)}
-function receive(list){const chosen=[...list];if(!chosen.length)return;if(chosen.some(f=>f.size>25*1024*1024)){showToast('حجم الملف أكبر من الحد المسموح');return}if(current.dataset.tool==='images-pdf'&&chosen.some(f=>!f.type.startsWith('image/'))){showToast('اختر ملفات صور فقط');return}files=chosen;drop.hidden=true;fileState.hidden=false;document.getElementById('fileName').textContent=files.length>1?`${files.length} صور محددة`:files[0].name;document.getElementById('fileSize').textContent=formatSize(files.reduce((n,f)=>n+f.size,0));document.getElementById('fileBadge').textContent=current.dataset.tool==='images-pdf'?'IMG':(files[0].name.split('.').pop()||'FILE').toUpperCase();document.getElementById('fileBadge').style.background=current.dataset.color;convert.disabled=false}
+function receive(list) {
+  const chosen = [...list];
+  if (!chosen.length) return;
+  const mode = current.dataset.tool;
+  const images = mode === 'images-pdf';
+  const allowed = images ? /\.(jpe?g|png|webp)$/i : mode === 'word-pdf' ? /\.docx$/i : /\.pdf$/i;
+  let error;
+  if (chosen.length > (images ? 20 : 1)) {
+    error = images ? 'اختر حتى 20 صورة.' : 'اختر ملفًا واحدًا لهذه الأداة.';
+  } else if (chosen.some(file => !allowed.test(file.name))) {
+    error = 'الصيغ المقبولة: ' + (images ? 'JPG أو PNG أو WEBP' : mode === 'word-pdf' ? 'DOCX' : 'PDF');
+  } else if (chosen.some(file => file.size === 0 || file.size > 25 * 1024 * 1024)) {
+    error = 'اختر ملفات غير فارغة بحجم لا يتجاوز 25 ميجابايت لكل ملف.';
+  }
+  if (error) {
+    input.value = '';
+    showToast(error);
+    return;
+  }
+  clearDownload();
+  files = chosen;
+  drop.hidden = true;
+  fileState.hidden = false;
+  document.getElementById('fileName').textContent = images && files.length > 1 ? files.length + ' صور محددة' : files[0].name;
+  document.getElementById('fileSize').textContent = formatSize(files.reduce((size, file) => size + file.size, 0));
+  const badge = document.getElementById('fileBadge');
+  badge.textContent = images ? 'IMG' : files[0].name.split('.').pop().toUpperCase();
+  badge.style.background = current.dataset.color;
+  convert.disabled = false;
+}
 function formatSize(n){return n<1024*1024?`${(n/1024).toFixed(1)} كيلوبايت`:`${(n/1024/1024).toFixed(1)} ميجابايت`}
 input.addEventListener('change',e=>receive(e.target.files));['dragenter','dragover'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(e=>drop.addEventListener(e,x=>{x.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>receive(e.dataTransfer.files));
 const dialog = document.getElementById('conversionDialog');
 const download = document.getElementById('conversionDownload');
+const savedDownload = document.getElementById('savedDownload');
+const newFile = document.getElementById('newFile');
 const dialogTitle = document.getElementById('conversionTitle');
 const dialogMessage = document.getElementById('conversionMessage');
 const dialogClose = dialog.querySelector('.dialog-close');
@@ -34,11 +99,10 @@ dialog.addEventListener('cancel', event => {
 });
 dialog.addEventListener('close', () => {
   if (outputFile) {
-    reset();
-    clearDownload();
-    if (workspace.classList.contains('open')) current.focus();
+    savedDownload.focus({ preventScroll: true });
   }
 });
+newFile.addEventListener('click', () => input.click());
 
 let running = false;
 let outputFile;
@@ -50,23 +114,30 @@ function shareableDownload() {
     navigator.canShare?.({ files: [outputFile] });
 }
 
-download.addEventListener('click', async event => {
+async function saveOnAppleMobile(event) {
   if (!shareableDownload()) return;
   event.preventDefault();
   try {
     await navigator.share({ files: [outputFile] });
   } catch (error) {
     if (error.name !== 'AbortError') {
-      dialogMessage.textContent = 'تعذر فتح خيارات الحفظ. جرّب فتح صيغة في Safari.';
+      const message = 'تعذر فتح خيارات الحفظ. جرّب فتح صيغة في Safari.';
+      dialogMessage.textContent = message;
+      document.getElementById('statusText').textContent = message;
     }
   }
-});
+}
+download.addEventListener('click', saveOnAppleMobile);
+savedDownload.addEventListener('click', saveOnAppleMobile);
 
 function clearDownload() {
   outputFile = undefined;
   if (download.hasAttribute('href')) URL.revokeObjectURL(download.href);
   download.removeAttribute('href');
   download.hidden = true;
+  savedDownload.removeAttribute('href');
+  savedDownload.hidden = true;
+  newFile.hidden = true;
   convert.style.display = '';
   document.getElementById('statusText').textContent = 'جاهز للمعالجة';
 }
@@ -81,12 +152,6 @@ convert.addEventListener('click', async () => {
   if (!files.length || running) return;
   const mode = current.dataset.tool;
   const batch = files;
-  const valid = mode === 'images-pdf' ? /\.(jpe?g|png|webp)$/i :
-    mode === 'word-pdf' ? /\.docx$/i : /\.pdf$/i;
-  if (batch.length > (mode === 'images-pdf' ? 20 : 1) || batch.some(file => !valid.test(file.name))) {
-    showToast('تحقق من صيغة الملفات وعددها حسب الأداة المختارة.');
-    return;
-  }
   clearDownload();
   running = true;
   convert.disabled = true;
@@ -111,6 +176,11 @@ convert.addEventListener('click', async () => {
     download.href = URL.createObjectURL(new Blob([outputFile], { type: 'application/octet-stream' }));
     download.download = filename;
     download.textContent = shareableDownload() ? 'حفظ الملف' : 'تنزيل الملف';
+    savedDownload.href = download.href;
+    savedDownload.download = filename;
+    savedDownload.textContent = download.textContent;
+    savedDownload.hidden = false;
+    newFile.hidden = false;
     updateProgress(100);
     ring.hidden = true;
     resultIcon.textContent = '✓';
