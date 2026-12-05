@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="theme.css" />
   <style>.dropzone[hidden] { display: none; }</style>
   <style>
     .footer-social { display: inline-flex; align-items: center; gap: .65rem; color: #fff; text-decoration: none; }
@@ -29,10 +30,9 @@
   <main id="top">
     <section class="hero container">
       <div class="hero-copy">
-        <div class="eyebrow"><span></span> أدوات ملفات عربية موثوقة</div>
         <h1>ملفاتك،<br><em>بالصيغة التي تريدها.</em></h1>
-        <p>حوّل واضغط ملفاتك بسرعة وأمان، من مكان واحد وبدون خطوات معقدة.</p>
-        <div class="hero-actions"><a class="primary-btn" href="#tools">استكشف الأدوات</a><span class="privacy-note"><span>✓</span> معالجة آمنة وخصوصية كاملة</span></div>
+        <p>حوّل مستندات Word والصور، واضغط ملفات PDF مباشرة من متصفحك.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#tools">استكشف الأدوات</a><span class="privacy-note"><span aria-hidden="true">✓</span> ملفاتك تبقى على جهازك</span></div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="glow"></div>
@@ -44,10 +44,8 @@
       </div>
     </section>
 
-    <section class="trust-strip"><div class="container"><span>بسيطة</span><b>•</b><span>سريعة</span><b>•</b><span>آمنة</span><b>•</b><span>بدون تسجيل</span></div></section>
-
     <section class="tools-section container" id="tools">
-      <div class="section-heading"><div><span class="section-kicker">كل ما تحتاجه</span><h2>أدواتك في مكان واحد</h2></div><p>اختر الأداة المناسبة، ارفع ملفك، واترك الباقي علينا.</p></div>
+      <div class="section-heading"><h2>أدوات الملفات</h2><p>اختر أداة ثم أضف ملفك للبدء.</p></div>
       <div class="tools-grid">
         <button class="tool-card active" data-tool="word-pdf" data-accept=".docx" data-label="Word إلى PDF" data-color="#e25c4d">
           <span class="tool-icon coral"><span>W</span><b>PDF</b></span><span class="tool-text"><strong>Word إلى PDF</strong><small>حوّل مستندات Word إلى PDF</small></span><span class="card-go">‹</span>
