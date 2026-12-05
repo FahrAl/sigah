@@ -301,6 +301,8 @@ button, input { font-family: inherit; }
   font: inherit;
 }
 .tool-options ol { margin: 0; padding-inline-start: 24px; overflow-wrap: anywhere; }
+.tool-options [hidden] { display: none; }
+.ocr-preview { display: block; max-width: 100%; max-height: 420px; margin-inline: auto; border-radius: 10px; touch-action: none; cursor: crosshair; }
 .tool-page[hidden], .is-tool-page main > :not(.tool-page) { display: none; }
 .tool-page { min-height: 65vh; padding-block: clamp(34px, 7vw, 78px); text-align: center; }
 .tool-page > h1 { margin: 18px 0 10px; font-size: clamp(2.35rem, 7vw, 4.25rem); letter-spacing: normal; }
@@ -530,4 +532,54 @@ footer .container > span { justify-self: end; color: #4a607e; font-size: .875rem
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+}
+
+/* Shared page chrome */
+.nav-wrap {
+  top: 0;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #dce6f4;
+  border-radius: 0;
+  background: #f8fbfff2;
+  box-shadow: 0 3px 16px #1939600a;
+}
+.nav { width: min(1160px, calc(100% - 36px)); }
+.nav-links a { color: #233d62; }
+.nav-links a[href$="#tools"] { font-weight: 800; }
+
+.site-footer {
+  padding: 0;
+  background: #edf4ff;
+  border-top: 1px solid #d2e0f4;
+}
+.site-footer .container {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.site-footer .footer-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 24px;
+}
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.footer-links a { color: #334f76; font-size: .9rem; font-weight: 700; text-decoration: none; }
+.footer-links a:hover { text-decoration: underline; }
+.site-footer .footer-bottom {
+  display: block;
+  padding-block: 13px;
+  border-top: 1px solid #d2e0f4;
+  text-align: center;
+  color: #455e80;
+}
+@media (max-width: 600px) {
+  .nav-links a[href$="#tools"] { display: inline-flex; }
+  .site-footer .footer-main { gap: 16px; padding-block: 18px; }
+  .footer-links { flex-basis: 100%; }
 }

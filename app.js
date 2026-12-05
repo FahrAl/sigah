@@ -315,6 +315,25 @@ function selectOption(label, name, choices) {
 
 function configureOptions(mode, batch) {
   options.replaceChildren();
+  if (mode === 'ocr' && !/\.pdf$/i.test(batch[0].name)) {
+    const hint = document.createElement('p');
+    hint.textContent = 'اسحب إطارًا حول النص المطلوب. بدون إطار، تُقرأ الصورة كاملة.';
+    const preview = document.createElement('canvas');
+    preview.className = 'ocr-preview';
+    preview.setAttribute('aria-label', 'معاينة الصورة لتحديد منطقة قراءة النص');
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'new-file-btn';
+    clear.textContent = 'قراءة الصورة كاملة';
+    clear.hidden = true;
+    options.append(hint, preview, clear);
+    setupOcrCrop(batch[0], preview, clear).catch(() => {
+      if (preview.isConnected) {
+        preview.remove();
+        hint.textContent = 'تعذرت معاينة الصورة.';
+      }
+    });
+  }
   if (mode === 'merge') {
     const list = document.createElement('ol');
     for (const file of batch) {
@@ -368,6 +387,70 @@ async function addSelectedPages(target, source, indices, rotation, degrees) {
   }
 }
 
+let ocrCrop = null;
+
+async function setupOcrCrop(file, preview, clear) {
+  ocrCrop = null;
+  const image = await imageCanvas(file);
+  if (!preview.isConnected) return;
+  const scale = Math.min(1, 640 / Math.max(image.width, image.height));
+  preview.width = Math.max(1, Math.round(image.width * scale));
+  preview.height = Math.max(1, Math.round(image.height * scale));
+  const ctx = preview.getContext('2d');
+  let start;
+  let pointerId;
+  function draw(selection) {
+    ctx.drawImage(image, 0, 0, preview.width, preview.height);
+    if (!selection) return;
+    const { x, y, w, h } = selection;
+    ctx.fillStyle = '#0a1a34a6';
+    ctx.fillRect(0, 0, preview.width, preview.height);
+    ctx.drawImage(image, x / preview.width * image.width, y / preview.height * image.height,
+      w / preview.width * image.width, h / preview.height * image.height, x, y, w, h);
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, w, h);
+  }
+  function bounds(event) {
+    const rect = preview.getBoundingClientRect();
+    const x = Math.max(0, Math.min(preview.width, (event.clientX - rect.left) * preview.width / rect.width));
+    const y = Math.max(0, Math.min(preview.height, (event.clientY - rect.top) * preview.height / rect.height));
+    return { x: Math.min(start.x, x), y: Math.min(start.y, y), w: Math.abs(start.x - x), h: Math.abs(start.y - y) };
+  }
+  let selection = null;
+  draw(null);
+  preview.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    const rect = preview.getBoundingClientRect();
+    start = { x: (event.clientX - rect.left) * preview.width / rect.width,
+      y: (event.clientY - rect.top) * preview.height / rect.height };
+    pointerId = event.pointerId;
+    preview.setPointerCapture(pointerId);
+  });
+  preview.addEventListener('pointermove', event => {
+    if (start && event.pointerId === pointerId) draw(bounds(event));
+  });
+  preview.addEventListener('pointerup', event => {
+    if (!start || event.pointerId !== pointerId) return;
+    const zone = bounds(event);
+    start = null;
+    if (zone.w >= 4 && zone.h >= 4) {
+      selection = zone;
+      ocrCrop = { file, x: zone.x / preview.width, y: zone.y / preview.height,
+        w: zone.w / preview.width, h: zone.h / preview.height };
+      clear.hidden = false;
+    }
+    draw(selection);
+  });
+  preview.addEventListener('pointercancel', () => { start = null; draw(selection); });
+  clear.addEventListener('click', () => {
+    selection = null;
+    ocrCrop = null;
+    clear.hidden = true;
+    draw(null);
+  });
+}
+
 async function recognizeText(file, progress) {
   let pdf;
   let worker;
@@ -387,6 +470,15 @@ async function recognizeText(file, progress) {
     const count = pdf ? pdf.numPages : 1;
     for (let i = 1; i <= count; i++) {
       let image = file;
+      if (!pdf && ocrCrop?.file === file) {
+        const crop = ocrCrop;
+        const source = await imageCanvas(file);
+        image = document.createElement('canvas');
+        image.width = Math.max(1, Math.round(crop.w * source.width));
+        image.height = Math.max(1, Math.round(crop.h * source.height));
+        image.getContext('2d').drawImage(source, crop.x * source.width, crop.y * source.height,
+          crop.w * source.width, crop.h * source.height, 0, 0, image.width, image.height);
+      }
       if (pdf) {
         const page = await pdf.getPage(i);
         const size = page.getViewport({ scale: 1 });

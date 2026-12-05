@@ -124,8 +124,8 @@
     <section class="faq container" id="faq"><span class="section-kicker">لديك سؤال؟</span><h2>الأسئلة الشائعة</h2><details><summary>هل استخدام صيغة مجاني؟</summary><p>نعم، الأدوات الأساسية متاحة مجاناً وبدون حاجة لإنشاء حساب.</p></details><details><summary>هل ملفاتي آمنة؟</summary><p>تتم المعالجة داخل متصفحك، ولا تُرفع ملفاتك إلى خادم للتحويل.</p></details><details><summary>ما الحد الأقصى لحجم الملف؟</summary><p>الحد 25 ميجابايت لكل ملف. أدوات PDF تدعم حتى 100 صفحة، وأداة صور إلى PDF تقبل حتى 20 صورة.</p></details></section>
   </main>
 
-  <footer>
-    <div class="container">
+  <footer class="site-footer">
+    <div class="container footer-main">
       <a class="brand" href="#top"><span class="brand-mark">ص</span><span>صيغة</span></a>
       <a class="footer-social" href="https://x.com/alshariffahr" aria-label="حساب alshariffahr على منصة X">
         <span class="footer-avatar" aria-hidden="true">
@@ -134,8 +134,12 @@
         </span>
         <bdi dir="ltr">@alshariffahr</bdi>
       </a>
-      <span>© 2026 صيغة</span>
+      <nav class="footer-links" aria-label="التنقل أسفل الصفحة">
+        <a href="./#tools">الأدوات</a>
+        <a href="./#faq">الأسئلة الشائعة</a>
+      </nav>
     </div>
+    <div class="container footer-bottom"><small>© 2026 صيغة</small></div>
   </footer>
   <dialog id="conversionDialog" class="conversion-dialog" aria-labelledby="conversionTitle" aria-describedby="conversionMessage">
     <form method="dialog"><button class="dialog-close" aria-label="إغلاق" disabled>×</button></form>
